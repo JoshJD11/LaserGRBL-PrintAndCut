@@ -709,6 +709,8 @@ namespace LaserGRBL
 
 			foreach (GrblCommand cmd in source)
 			{
+				bool built = cmd.JustBuilt; // the parsed elements must stay available while the command is read
+				if (!built) cmd.BuildHelper();
 				try
 				{
 					spb.AnalyzeCommand(cmd, true, conf);
@@ -730,7 +732,7 @@ namespace LaserGRBL
 						}
 					}
 				}
-				finally { cmd.DeleteHelper(); }
+				finally { if (!built) cmd.DeleteHelper(); }
 			}
 
 			return points;
