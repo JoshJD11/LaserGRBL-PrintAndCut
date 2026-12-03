@@ -33,6 +33,12 @@ namespace LaserGRBL.PrintAndCut
 			return core.IsConnected && core.MachineStatus == GrblCore.MacStatus.Idle && !core.InProgram;
 		}
 
+		/// <summary>Machine position (MPos) "Jog To Selection" last sent the head to, until a target is set.</summary>
+		private static Vec2? mLastJogTarget;
+
+		/// <summary>Distance (mm) under which a target equal to the Jog estimate is suspicious.</summary>
+		private const double HandMoveTolerance = 0.05;
+
 		/// <summary>Registration mark of the loaded job with the given number, or null.</summary>
 		public static RegistrationMark FindMark(GrblCore core, int number)
 		{
@@ -77,6 +83,12 @@ namespace LaserGRBL.PrintAndCut
 
 			GPoint mpos = core.MachinePosition;
 			Vec2 position = new Vec2(mpos.X, mpos.Y);
+
+			// GRBL has no encoders: a head pushed by hand is still where the last command left it
+			if (mLastJogTarget.HasValue && Vec2.Distance(position, mLastJogTarget.Value) < HandMoveTolerance
+				&& !Confirm(parent, Strings.PnCWarnHandMoved))
+				return false;
+			mLastJogTarget = null;
 			if (first) pnc.SetFirstTarget(mark, position);
 			else pnc.SetSecondTarget(mark, position);
 
@@ -150,6 +162,7 @@ namespace LaserGRBL.PrintAndCut
 			Vec2 wco = core.PrintAndCutWorkOffset;
 			pnc.PredictionScale = PrintAndCutSettings.PrintScale;
 			Vec2 work = pnc.PredictMachinePosition(mark.Center, wco) - wco; // jog targets are in work coordinates
+			mLastJogTarget = work + wco; // machine position the head is sent to
 			core.JogToPosition(new PointF((float)work.X, (float)work.Y), false);
 			return true;
 		}

@@ -1291,6 +1291,15 @@ namespace LaserGRBL {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The position to save is exactly where Jog sent the head.
+        /// </summary>
+        internal static string PnCWarnHandMoved {
+            get {
+                return ResourceManager.GetString("PnCWarnHandMoved", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Reset Print and Cut.
         /// </summary>
         internal static string PnCMenuReset {

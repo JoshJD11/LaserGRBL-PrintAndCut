@@ -541,6 +541,12 @@ Send the job anyway?</value>
   <data name="PnCErrorNoOutline" xml:space="preserve">
     <value>There is nothing to frame: load a job first. If Print and Cut is enabled, the job must be alignable (not in inches).</value>
   </data>
+  <data name="PnCWarnHandMoved" xml:space="preserve">
+    <value>The position to save is exactly where "Jog" sent the head, with no movement since.
+If you moved the head by hand, GRBL does not know: it would save the wrong position. Move the head with the jog arrows (or the keypad) instead.
+
+Save this position anyway?</value>
+  </data>
   <data name="PnCMenuReset" xml:space="preserve">
     <value>Reset Print and Cut</value>
   </data>

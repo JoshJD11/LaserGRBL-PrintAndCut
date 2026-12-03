@@ -185,6 +185,11 @@ buttons, **Reset Print and Cut** and a status line.
      moving, or still has a jog queued. Wait for it to stop and try again.
    - If the chosen mark is large, you are asked *"Use this mark anyway?"* (default No).
 
+> **Never push the head by hand.** GRBL has no encoders: it only knows the position it was commanded to, so a
+> head moved by hand is still "where the last command left it" and *Set* would store the wrong position. Always
+> move with the jog arrows or keypad (aim with *Laser (hold to aim)*). If the position to save is exactly where
+> *Jog* sent the head, with no movement since, a warning asks you to confirm.
+
 > Pressing *Jog* again after *Set* only takes the head back to the stored position: it is not an independent
 > estimate. To correct a target, move the head by hand and press *Set* again.
 
