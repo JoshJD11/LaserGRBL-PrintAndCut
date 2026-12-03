@@ -116,6 +116,7 @@ namespace LaserGRBL.PrintAndCut
 			}
 
 			AlignmentTransform t = pnc.Align(scaling, core.PrintAndCutWorkOffset);
+			PrintAndCutSettings.PrintScale = t.MeasuredScale; // next "Jog To Selection" aims with the real print scale
 			Logger.LogMessage("PrintAndCut", "Enabled ({0}): rotation {1:0.###} deg, scale {2:0.#####}, measured scale {3:0.#####}, second target error {4:0.###} mm",
 				scaling ? "scaled" : "no scaling", t.AngleDegrees, t.Scale, t.MeasuredScale, t.SecondTargetError);
 			return true;
@@ -147,6 +148,7 @@ namespace LaserGRBL.PrintAndCut
 				return Error(parent, string.Format(Strings.PnCErrorNoMark, number));
 
 			Vec2 wco = core.PrintAndCutWorkOffset;
+			pnc.PredictionScale = PrintAndCutSettings.PrintScale;
 			Vec2 work = pnc.PredictMachinePosition(mark.Center, wco) - wco; // jog targets are in work coordinates
 			core.JogToPosition(new PointF((float)work.X, (float)work.Y), false);
 			return true;

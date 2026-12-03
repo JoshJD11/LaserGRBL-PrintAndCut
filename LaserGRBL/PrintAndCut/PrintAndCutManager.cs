@@ -28,6 +28,17 @@ namespace LaserGRBL.PrintAndCut
 		private int mVersion;
 		private int mFirstSelection = 1;
 		private int mSecondSelection = 2;
+		private double mPredictionScale = 1.0;
+
+		/// <summary>
+		/// Print scale (1.0 = printed at 100 %) that "Jog To Selection" assumes when the alignment is not enabled yet.
+		/// It only affects where the head is sent, never the alignment. Values outside 0.5 to 2 are ignored.
+		/// </summary>
+		public double PredictionScale
+		{
+			get { lock (mLock) return mPredictionScale; }
+			set { if (value >= 0.5 && value <= 2.0) lock (mLock) mPredictionScale = value; }
+		}
 
 		/// <summary>Raised after any change of state (targets, alignment, reset). May be raised from any thread.</summary>
 		public event EventHandler StateChanged;
@@ -178,7 +189,7 @@ namespace LaserGRBL.PrintAndCut
 
 		/// <summary>
 		/// "Jog To Selection": best guess of the machine position (MPos) of a design point.
-		/// Uses the alignment when enabled; otherwise assumes no rotation from a target already set;
+		/// Uses the alignment when enabled; otherwise assumes no rotation and <see cref="PredictionScale" /> from a target already set;
 		/// with no targets the design coordinates are taken as work coordinates.
 		/// </summary>
 		public Vec2 PredictMachinePosition(Vec2 designPoint, Vec2 workOffset)
@@ -188,9 +199,9 @@ namespace LaserGRBL.PrintAndCut
 				if (mEnabled)
 					return Build(mAllowScaling, workOffset).TransformPoint(designPoint) + workOffset;
 				if (mFirstMark != null && mFirstMachine.HasValue)
-					return mFirstMachine.Value + (designPoint - mFirstMark.Center);
+					return mFirstMachine.Value + mPredictionScale * (designPoint - mFirstMark.Center);
 				if (mSecondMark != null && mSecondMachine.HasValue)
-					return mSecondMachine.Value + (designPoint - mSecondMark.Center);
+					return mSecondMachine.Value + mPredictionScale * (designPoint - mSecondMark.Center);
 				return designPoint + workOffset;
 			}
 		}

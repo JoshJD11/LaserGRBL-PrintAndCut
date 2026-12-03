@@ -13,6 +13,17 @@ namespace LaserGRBL.PrintAndCut
 		public const string DefaultReservedColor = "#FF00FF";
 
 		private const string ReservedColorKey = "PrintAndCut.ReservedColor";
+		private const string PrintScaleKey = "PrintAndCut.PrintScale";
+
+		/// <summary>
+		/// Print scale measured by the last alignment (1.0 = printed at 100 %), remembered so that
+		/// "Jog To Selection" can aim better the next time. Only used to predict positions.
+		/// </summary>
+		public static double PrintScale
+		{
+			get { double v = Settings.GetObject(PrintScaleKey, 1.0); return v >= 0.5 && v <= 2.0 ? v : 1.0; }
+			set { if (value >= 0.5 && value <= 2.0) Settings.SetObject(PrintScaleKey, value); }
+		}
 
 		/// <summary>
 		/// Color reserved for registration marks in imported SVG files. Elements of this color

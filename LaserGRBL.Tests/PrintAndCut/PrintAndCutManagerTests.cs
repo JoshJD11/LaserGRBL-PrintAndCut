@@ -176,6 +176,29 @@ namespace LaserGRBL.Tests.PrintAndCut
 		}
 
 		[Fact]
+		public void PredictMachinePosition_FromFirstTarget_UsesPredictionScale()
+		{
+			var pnc = new PrintAndCutManager();
+			pnc.PredictionScale = 0.9;
+			pnc.SetFirstTarget(Marks[0], new Vec2(110, 240));
+
+			var p = pnc.PredictMachinePosition(Marks[1].Center, new Vec2(999, 999));
+
+			Assert.Equal(272, p.X, 9); // 110 + 0.9 * 180
+			Assert.Equal(78, p.Y, 9);  // 240 - 0.9 * 180
+		}
+
+		[Fact]
+		public void PredictionScale_OutOfRange_IsIgnored()
+		{
+			var pnc = new PrintAndCutManager();
+			pnc.PredictionScale = 0.1;
+			pnc.PredictionScale = 5;
+
+			Assert.Equal(1.0, pnc.PredictionScale);
+		}
+
+		[Fact]
 		public void PredictMachinePosition_WhenEnabled_UsesAlignment()
 		{
 			var pnc = WithTargets(new Vec2(110, 240), new Vec2(290, 60));
