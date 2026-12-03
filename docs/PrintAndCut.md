@@ -193,7 +193,9 @@ buttons, **Reset Print and Cut** and a status line.
 1. In *Second Target Position* choose a **different** mark (by default *Mark #2*). If you choose the same,
    aligning fails with *"The first and second target must use two different marks."*
 2. *Jog* now gives a better estimate, because the first position is known and it assumes the sheet is only
-   shifted. It will be close, but since the sheet is probably rotated you will need to adjust.
+   shifted (not rotated). It uses the print scale measured by your last alignment (100 % the first time), so if
+   your printer shrinks the page the estimate improves after the first alignment. Since the sheet is probably
+   rotated you will need to adjust.
 3. Fine-tune with the jog controls and **Laser (hold to aim)**, as in step 7.
 4. Press **Set** (or `Alt+2`). The mark turns blue and is labeled `#N (2)`.
 
@@ -243,9 +245,12 @@ When you reopen the wizard, the status line reads, for example:
 
 1. Look at the **3D preview**: the job is drawn already rotated, moved and scaled, and the marks move with it.
    It must sit on the printed drawing.
-2. Do a **framing**. It follows the alignment, but it traces the rectangle that *encloses* the aligned job, with
-   sides parallel to the axes. If the job is rotated, that rectangle extends beyond the rotated image at the
-   corners (about 6.5 mm for 1.5 degrees over 247 mm). This is expected: it is not the cut outline.
+2. Do a **framing**. The standard *Frame* button follows the alignment, but it traces the rectangle that
+   *encloses* the aligned job, with sides parallel to the axes. If the job is rotated, that rectangle extends
+   beyond the rotated image at the corners (about 6.5 mm for 1.5 degrees over 247 mm). This is expected.
+   To trace the shape of the job instead, use *Tools → Print and Cut → Frame design outline*: the head follows
+   the convex outline of everything the job burns (the aligned job when Print and Cut is enabled), at 3 % power
+   like the standard *Frame*. It is the tightest convex shape, so it does not enter concavities of the piece.
 3. Do a low-risk test first: scrap material with the same print, very low power or high speed, or only contours.
 4. If the result is off, set the targets again (section 12), pointing more carefully.
 
@@ -303,6 +308,7 @@ The *Tools → Print and Cut* menu:
 | Start Wizard | Always |
 | Set First / Second Target Position | Only with the machine connected and idle |
 | Align Output to Targets (both) | Only when both targets are set |
+| Frame design outline | Only with the machine connected and idle, and a job loaded |
 | Reset Print and Cut | Only when there is something to clear |
 
 Alignment items are checked when active. Menu texts are in English only for now.
