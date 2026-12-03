@@ -698,6 +698,76 @@ namespace LaserGRBL
 		{ get { return OutputFile == null ? null : PrintAndCutManager.GetTransform(PrintAndCutWorkOffset); } }
 
 		/// <summary>
+		/// Points the job burns (start and end of every cutting/engraving move, arcs sampled), in work coordinates;
+		/// the start of each stroke counts, unlike <see cref="ProgramRange.DrawingRange"/>, which only sees where moves end.
+		/// </summary>
+		private static List<PrintAndCut.Vec2> GetDesignPoints(GrblFile source)
+		{
+			List<PrintAndCut.Vec2> points = new List<PrintAndCut.Vec2>();
+			GrblCommand.StatePositionBuilder spb = new GrblCommand.StatePositionBuilder();
+			GrblConfST conf = Configuration;
+
+			foreach (GrblCommand cmd in source)
+			{
+				try
+				{
+					spb.AnalyzeCommand(cmd, true, conf);
+					if (!cmd.IsMovement || !spb.G1G2G3 || !spb.LaserBurning)
+						continue;
+
+					double x0 = (double)spb.X.Previous, y0 = (double)spb.Y.Previous;
+					points.Add(new PrintAndCut.Vec2(x0, y0));
+					points.Add(new PrintAndCut.Vec2((double)spb.X.Number, (double)spb.Y.Number));
+
+					if (cmd.IsArcMovement && cmd.R == null) // radius-format arcs: the end points are enough
+					{
+						GrblCommand.G2G3Helper arc = spb.GetArcHelper(cmd);
+						int steps = Math.Max(8, (int)Math.Ceiling(Math.Abs(arc.AngularWidth) / (Math.PI / 36)));
+						for (int i = 1; i < steps; i++)
+						{
+							double a = arc.StartAngle + arc.AngularWidth * i / steps;
+							points.Add(new PrintAndCut.Vec2(arc.CenterX + arc.Ray * Math.Cos(a), arc.CenterY + arc.Ray * Math.Sin(a)));
+						}
+					}
+				}
+				finally { cmd.DeleteHelper(); }
+			}
+
+			return points;
+		}
+
+		/// <summary>
+		/// "Frame design outline": traces, at 3% power like the standard Frame button, the convex outline of the job
+		/// (aligned when Print and Cut is enabled) instead of the rectangle around it. False if there is nothing to trace
+		/// or the job cannot be aligned.
+		/// </summary>
+		public bool FrameDesignOutline()
+		{
+			GrblFile source = OutputFile ?? (PrintAndCutManager.IsEnabled ? null : file);
+			if (source == null || source.Count == 0)
+				return false;
+
+			List<PrintAndCut.Vec2> hull = PrintAndCut.ConvexHull.Compute(GetDesignPoints(source));
+			if (hull.Count < 2)
+				return false;
+
+			// the hull starts at its leftmost-lowest vertex
+			System.Text.StringBuilder sb = new System.Text.StringBuilder();
+			sb.AppendLine("G90");
+			sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "G0 X{0:0.###} Y{1:0.###}", hull[0].X, hull[0].Y));
+			sb.AppendLine("M3 S[$30*3/100] F1000");
+			for (int i = 1; i < hull.Count; i++)
+				sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "G1 X{0:0.###} Y{1:0.###}", hull[i].X, hull[i].Y));
+			if (hull.Count > 2)
+				sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "G1 X{0:0.###} Y{1:0.###}", hull[0].X, hull[0].Y));
+			sb.AppendLine("M5");
+			sb.Append("G0 X0 Y0");
+
+			ExecuteCustomCode(sb.ToString());
+			return true;
+		}
+
+		/// <summary>
 		/// Before sending the job: refuses a job that cannot be aligned and asks the user to confirm
 		/// when some commands are sent without alignment. True if the job can be sent.
 		/// </summary>

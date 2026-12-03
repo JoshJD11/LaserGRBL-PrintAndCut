@@ -1273,6 +1273,24 @@ namespace LaserGRBL {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Frame design outline.
+        /// </summary>
+        internal static string PnCMenuFrameOutline {
+            get {
+                return ResourceManager.GetString("PnCMenuFrameOutline", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to There is nothing to frame.
+        /// </summary>
+        internal static string PnCErrorNoOutline {
+            get {
+                return ResourceManager.GetString("PnCErrorNoOutline", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Reset Print and Cut.
         /// </summary>
         internal static string PnCMenuReset {

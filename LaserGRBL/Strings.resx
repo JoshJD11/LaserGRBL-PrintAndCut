@@ -535,6 +535,12 @@ Send the job anyway?</value>
   <data name="PnCMenuAlignNoScaling" xml:space="preserve">
     <value>Align Output to Targets (no scaling)</value>
   </data>
+  <data name="PnCMenuFrameOutline" xml:space="preserve">
+    <value>Frame design outline</value>
+  </data>
+  <data name="PnCErrorNoOutline" xml:space="preserve">
+    <value>There is nothing to frame: load a job first. If Print and Cut is enabled, the job must be alignable (not in inches).</value>
+  </data>
   <data name="PnCMenuReset" xml:space="preserve">
     <value>Reset Print and Cut</value>
   </data>

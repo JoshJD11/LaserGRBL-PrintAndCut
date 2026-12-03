@@ -870,6 +870,7 @@
     <Compile Include="GrblFile.cs" />
     <Compile Include="PrintAndCut\AlignedJobCache.cs" />
     <Compile Include="PrintAndCut\AlignmentTransform.cs" />
+    <Compile Include="PrintAndCut\ConvexHull.cs" />
     <Compile Include="PrintAndCut\GCodeTransformer.cs" />
     <Compile Include="PrintAndCut\MarkDetector.cs" />
     <Compile Include="PrintAndCut\PrintAndCutActions.cs" />

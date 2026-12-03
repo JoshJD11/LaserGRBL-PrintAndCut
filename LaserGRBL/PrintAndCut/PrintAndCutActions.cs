@@ -152,6 +152,16 @@ namespace LaserGRBL.PrintAndCut
 			return true;
 		}
 
+		/// <summary>"Frame design outline": traces the outline of the (aligned) job instead of the rectangle around it.</summary>
+		public static bool FrameOutline(Form parent, GrblCore core)
+		{
+			if (!MachineReady(core))
+				return Error(parent, Strings.PnCErrorNotIdle);
+			if (!core.FrameDesignOutline())
+				return Error(parent, Strings.PnCErrorNoOutline);
+			return true;
+		}
+
 		/// <summary>True if the aiming laser can be turned on now.</summary>
 		public static bool CanAim(GrblCore core)
 		{

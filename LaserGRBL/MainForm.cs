@@ -591,7 +591,7 @@ namespace LaserGRBL
 		#region Print and Cut
 
 		private ToolStripMenuItem MnPrintAndCut;
-		private ToolStripMenuItem MnPnCWizard, MnPnCSetFirst, MnPnCSetSecond, MnPnCAlign, MnPnCAlignNoScaling, MnPnCReset;
+		private ToolStripMenuItem MnPnCWizard, MnPnCSetFirst, MnPnCSetSecond, MnPnCAlign, MnPnCAlignNoScaling, MnPnCReset, MnPnCFrameOutline;
 		private ToolStripStatusLabel TTPrintAndCut;
 
 		/// <summary>
@@ -607,9 +607,10 @@ namespace LaserGRBL
 			MnPnCAlign = new ToolStripMenuItem(Strings.PnCMenuAlign, null, (s, e) => PrintAndCut.PrintAndCutActions.Align(this, Core, true));
 			MnPnCAlignNoScaling = new ToolStripMenuItem(Strings.PnCMenuAlignNoScaling, null, (s, e) => PrintAndCut.PrintAndCutActions.Align(this, Core, false));
 			MnPnCReset = new ToolStripMenuItem(Strings.PnCMenuReset, null, (s, e) => PrintAndCut.PrintAndCutActions.Reset(Core));
+			MnPnCFrameOutline = new ToolStripMenuItem(Strings.PnCMenuFrameOutline, null, (s, e) => PrintAndCut.PrintAndCutActions.FrameOutline(this, Core));
 
 			MnPrintAndCut = new ToolStripMenuItem(Strings.PnCTitle);
-			MnPrintAndCut.DropDownItems.AddRange(new ToolStripItem[] { MnPnCWizard, new ToolStripSeparator(), MnPnCSetFirst, MnPnCSetSecond, MnPnCAlign, MnPnCAlignNoScaling, new ToolStripSeparator(), MnPnCReset });
+			MnPrintAndCut.DropDownItems.AddRange(new ToolStripItem[] { MnPnCWizard, new ToolStripSeparator(), MnPnCSetFirst, MnPnCSetSecond, MnPnCAlign, MnPnCAlignNoScaling, new ToolStripSeparator(), MnPnCFrameOutline, MnPnCReset });
 			MnPrintAndCut.DropDownOpening += MnPrintAndCut_DropDownOpening;
 
 			toolsToolStripMenuItem.DropDownItems.Add(new ToolStripSeparator());
@@ -634,6 +635,7 @@ namespace LaserGRBL
 
 			MnPnCSetFirst.Enabled = MnPnCSetSecond.Enabled = ready;
 			MnPnCAlign.Enabled = MnPnCAlignNoScaling.Enabled = pnc.CanAlign;
+			MnPnCFrameOutline.Enabled = ready && Core.HasProgram;
 			MnPnCReset.Enabled = pnc.IsEnabled || pnc.HasFirstTarget || pnc.HasSecondTarget;
 			MnPnCAlign.Checked = pnc.IsEnabled && pnc.AllowScaling;
 			MnPnCAlignNoScaling.Checked = pnc.IsEnabled && !pnc.AllowScaling;
